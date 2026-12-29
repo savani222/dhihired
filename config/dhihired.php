@@ -11,7 +11,7 @@ return [
     'privacy_email' => 'privacy@dhihired.com',
     'adsense' => [
         // Format: ca-pub-XXXXXXXXXXXXXXXX
-        'publisher_id' => env('ADSENSE_PUBLISHER_ID', ''),
+        'publisher_id' => env('ADSENSE_PUBLISHER_ID', 'ca-pub-7631051981435142'),
         'slots' => [
             'top' => env('ADSENSE_SLOT_TOP', ''),
             'in_article' => env('ADSENSE_SLOT_IN_ARTICLE', ''),

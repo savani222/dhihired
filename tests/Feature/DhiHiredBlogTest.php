@@ -104,7 +104,8 @@ class DhiHiredBlogTest extends TestCase
 
         $this->get('/ads.txt')
             ->assertStatus(200)
-            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee('pub-7631051981435142');
 
         $this->get('/robots.txt')
             ->assertStatus(200)
