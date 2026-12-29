@@ -40,29 +40,31 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
+          # Strip any accidental ftp:// or ftps:// prefix, trailing slash, or whitespace
+          HOST=$(echo "$FTP_SERVER" | sed -E 's#^ftps?://##' | sed 's#/.*##' | xargs)
           TARGET_DIR="${FTP_SERVER_DIR:-./}"
-          lftp -e "
-            set ftp:ssl-allow true;
-            set ssl:verify-certificate false;
-            set ftp:passive-mode true;
-            set net:timeout 25;
-            set net:max-retries 5;
-            set net:reconnect-interval-base 5;
-            open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\";
-            mirror -R --parallel=4 --only-newer \
-              --exclude-glob .git* \
-              --exclude-glob .github/ \
-              --exclude-glob .env \
-              --exclude-glob .env.example \
-              --exclude-glob database/*.sqlite \
-              --exclude-glob tests/ \
-              --exclude-glob node_modules/ \
-              --exclude-glob storage/logs/*.log \
-              --exclude-glob storage/framework/cache/data/* \
-              --exclude-glob storage/framework/sessions/* \
-              --exclude-glob storage/framework/views/* \
-              --exclude-glob phpunit.xml \
-              --exclude-glob README.md \
-              ./ \"$TARGET_DIR\";
-            quit
-          "
+
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$HOST" <<EOF
+          set ftp:ssl-allow true
+          set ssl:verify-certificate false
+          set ftp:passive-mode true
+          set net:timeout 25
+          set net:max-retries 5
+          set net:reconnect-interval-base 5
+          mirror -R --parallel=4 --only-newer \
+            --exclude-glob .git* \
+            --exclude-glob .github/ \
+            --exclude-glob .env \
+            --exclude-glob .env.example \
+            --exclude-glob database/*.sqlite \
+            --exclude-glob tests/ \
+            --exclude-glob node_modules/ \
+            --exclude-glob storage/logs/*.log \
+            --exclude-glob storage/framework/cache/data/* \
+            --exclude-glob storage/framework/sessions/* \
+            --exclude-glob storage/framework/views/* \
+            --exclude-glob phpunit.xml \
+            --exclude-glob README.md \
+            ./ "$TARGET_DIR"
+          bye
+          EOF
