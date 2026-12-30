@@ -48,10 +48,12 @@ jobs:
           set ftp:ssl-allow true
           set ssl:verify-certificate false
           set ftp:passive-mode true
-          set net:timeout 25
+          set ftp:use-allo false
+          set xfer:clobber true
+          set net:timeout 30
           set net:max-retries 5
           set net:reconnect-interval-base 5
-          mirror -R --parallel=4 --only-newer \
+          mirror -R --parallel=2 --only-newer --no-perms \
             --exclude-glob .git* \
             --exclude-glob .github/ \
             --exclude-glob .env \
